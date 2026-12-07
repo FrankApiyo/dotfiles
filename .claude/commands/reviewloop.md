@@ -63,7 +63,7 @@ Fix every CRITICAL, HIGH, and MEDIUM finding that is in scope:
 - Run the relevant tests and linters; start long suites in the background
 - Commit with the title-only format, e.g. `fix: address review round N`
 
-LOW findings are listed in the report, not fixed, unless trivial and in scope.
+Fix a LOW finding only if the fix is small and in scope, and it cannot cause a HIGH issue. List every other LOW finding in the report, and do not fix it.
 
 ## 5. Repeat
 
