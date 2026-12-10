@@ -80,6 +80,8 @@ Use one agent for each lens. Run all five lenses in every round. Run at most 4â€
    - the code at the current head: each setting, default, limit, check ID, reason code and example. Run each example.
    - the official docs of each external system: menu names, versions, claim names and defaults. Cite each URL.
 
+   A claim about an external system needs a source: the URL or the source line that proves it. If the docs page does not load, read the project's source on GitHub. If that fails too, the row stays open, and the round is not clean.
+
    Also check that each anchor resolves, and check the STE wording. Give the lens the facts from any end-to-end run.
 5. **State, cache, time and hooks** (every round). Check:
    - races and double use;
@@ -99,6 +101,7 @@ If CI cannot check something, run an **end-to-end agent** against real services,
 3. **Write the triage** in the scratchpad: each finding with its decision (fix, skip with a reason, or pre-existing: raise only).
 4. **Write fix lists.** Give each fix agent a list that does not touch the same files as another agent. For each item:
    - the failing test comes first;
+   - fix the siblings in the same commit: before the commit, search for each function that reads the same value (a path, a claim, a setting), apply the same rule to each one, and add a test that covers them together;
    - the agent proves the pinning test with a mutant;
    - the agent makes signed, title-only commits;
    - the agent does not push.
