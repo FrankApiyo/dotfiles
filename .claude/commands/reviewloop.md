@@ -216,6 +216,21 @@ Keep about 4–5 agents running at once: wave 1 is lenses 1 to 4 and the
 security reviewer; wave 2 is lenses 5 and 6, the edge-case reviewer, and from
 round 2 on the fresh-eyes reviewer.
 
+**Do not re-run a reviewer that found nothing.** From round 2 on, start only
+the reviewers that wrote at least one item file in the previous round, plus
+the fresh-eyes reviewer and the synthesis reviewer. A reviewer that found
+nothing stays off in every later round, unless the fix commits since then
+touch its area: a fix to cache or session code brings lens 5 back, a new or
+changed test brings lens 3 back, a README or PR body change brings lens 4
+back, and a change to code that handles input, secrets or auth brings back
+lens 1, lens 2 or the security reviewer. A docs-only fix brings back only
+lens 4. This saves time, and a missed finding is less likely than in round 1,
+because the fresh-eyes reviewer still reads the whole PR. Record the skipped reviewers in
+History. Their rows are not open coverage: the synthesis reviewer checks the
+delta for them. From round 4 on, put Optional findings under "Do not fix",
+unless the fix is one line in text that this PR already changes: late
+Optional fixes cause the churn that the next round then reports.
+
 **Area checks.** Give each lens these rows only when the diff touches the
 area: performance and cost (extra cache, database or network calls per
 request, timeouts, retries) to lens 5; configuration (wrong or missing
@@ -379,8 +394,15 @@ without asking:
   that asks them to look again. Record both in History.
 - Else, set `status: awaiting-fix`, and `next:` "run `/reviewfix <PR URL>` in
   the fix session".
+- **Round 5 is the last full round.** Its Blocking findings go to the fix
+  session as usual. The round after it is a **merge check**, not a review:
+  only the synthesis reviewer runs, on the delta since round 5. It checks
+  that each Blocking finding is fixed and that the fix adds no defect. Every
+  Optional finding that is still open is dropped or filed as a follow-up
+  (step 5). If the merge check passes, the round is clean (above). If it
+  fails, set `status: stopped`, and give the user the open items.
 - Stop the loop and set `status: stopped`, with the reason in History, when:
-  - this was round 5;
+  - the merge check after round 5 fails;
   - a finding survives two fix attempts (compare with the earlier rounds'
     `findings.md` and `fixes.md`);
   - a round's findings are only churn from the last round's fixes.
