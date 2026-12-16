@@ -1,0 +1,26 @@
+#!/bin/zsh
+# Stand-in for /usr/bin/say: routes speech through `speak` so only one
+# agent talks at a time and nothing talks while the microphone is in use.
+# Writing to a file (-o) has no sound, so it goes straight to /usr/bin/say.
+for a in "$@"; do
+  [[ $a == -o || $a == --output-file* ]] && exec /usr/bin/say "$@"
+done
+text=() file=
+while (( $# )); do
+  case $1 in
+    -f) file=$2; shift 2 ;;
+    --input-file=*) file=${1#*=}; shift ;;
+    -[rvaonc]|--rate|--voice|--audio-device|--network-send|--channels|--bit-rate|--quality|--file-format|--data-format) shift 2 ;;
+    --*=*|-i|--interactive*|--progress) shift ;;
+    --) shift; text+=("$@"); break ;;
+    *) text+=("$1"); shift ;;
+  esac
+done
+if [[ -n $file ]]; then
+  body=$([[ $file == - ]] && cat || cat -- "$file")
+elif (( ${#text} == 0 )); then
+  body=$(cat)
+else
+  body="${text[*]}"
+fi
+exec "${0:A:h}/speak" "$body"

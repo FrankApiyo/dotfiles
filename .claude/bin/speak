@@ -1,0 +1,22 @@
+#!/bin/zsh
+# One voice per machine: every agent speaks through this script.
+# It holds a machine-wide lock, stays silent while the microphone is in
+# use (dictation), stops mid-sentence when dictation starts, and repeats
+# the message when it ends. Mute all agents with ~/.claude/speak.quiet.
+[[ -n $SPEAK_QUIET || -e ~/.claude/speak.quiet ]] && exit 0
+text="$*"; [[ -z $text ]] && exit 0
+bin=${0:A:h}
+exec /usr/bin/lockf -t 600 /tmp/claude-speak.lock /bin/zsh -c '
+  bin=$1 text=$2 tries=0
+  while (( tries++ < 5 )); do
+    waited=0
+    while "$bin/mic-in-use"; do sleep 0.5; (( ++waited > 600 )) && exit 0; done
+    /usr/bin/say -r 200 "$text" & pid=$!
+    interrupted=0
+    while kill -0 $pid 2>/dev/null; do
+      if "$bin/mic-in-use"; then kill $pid 2>/dev/null; interrupted=1; break; fi
+      sleep 0.3
+    done
+    wait $pid 2>/dev/null
+    (( interrupted )) || exit 0
+  done' _ "$bin" "$text"
