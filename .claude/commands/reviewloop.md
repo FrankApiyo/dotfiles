@@ -218,7 +218,9 @@ round 2 on the fresh-eyes reviewer.
 
 **Do not re-run a reviewer that found nothing.** From round 2 on, start only
 the reviewers that wrote at least one item file in the previous round, plus
-the fresh-eyes reviewer and the synthesis reviewer. A reviewer that found
+the fresh-eyes reviewer and the synthesis reviewer. The fresh-eyes reviewer
+runs in every round from round 2 on, including the merge check, even when it
+found nothing before. A reviewer that found
 nothing stays off in every later round, unless the fix commits since then
 touch its area: a fix to cache or session code brings lens 5 back, a new or
 changed test brings lens 3 back, a README or PR body change brings lens 4
@@ -395,9 +397,10 @@ without asking:
 - Else, set `status: awaiting-fix`, and `next:` "run `/reviewfix <PR URL>` in
   the fix session".
 - **Round 5 is the last full round.** Its Blocking findings go to the fix
-  session as usual. The round after it is a **merge check**, not a review:
-  only the synthesis reviewer runs, on the delta since round 5. It checks
-  that each Blocking finding is fixed and that the fix adds no defect. Every
+  session as usual. The round after it is a **merge check**, not a full
+  review: only the fresh-eyes reviewer (on the whole PR) and the synthesis
+  reviewer (on the delta since round 5) run. They check that each Blocking
+  finding is fixed and that the fix adds no defect. Every
   Optional finding that is still open is dropped or filed as a follow-up
   (step 5). If the merge check passes, the round is clean (above). If it
   fails, set `status: stopped`, and give the user the open items.
