@@ -81,11 +81,16 @@ Do not invent a reason the existing text and the code do not support. If the
 
 ## 4. Rewrite the title
 
-Match the format of the repo's recent merged PRs
-(`gh pr list --state merged --limit 10 --json title`). If they follow no
-format, use `<type>: <description>` with feat, fix, refactor, docs, test,
-chore, perf or ci. The title states what the PR changes, in the imperative, and
-stays under about 70 characters.
+Always use a conventional title: `<type>: <description>`, with feat, fix,
+refactor, docs, test, chore, perf or ci, and a lowercase description in the
+imperative that states what the PR changes. Use this format even when the
+repo's contributing guide asks for another style, unless a CI check rejects
+it; then tell me.
+
+The squash commit's subject is the title plus ` (#<number>)`. Keep that whole
+subject within the repo's subject limit: read it from `.gitlint`
+(`title-max-length`), a commitlint config or the contributing guide. With no
+limit, keep the title under about 70 characters.
 
 ## 5. Clean the code comments
 
